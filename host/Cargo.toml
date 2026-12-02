@@ -6,8 +6,8 @@ edition = "2024"
 [dependencies]
 tss-esapi = { version = "7.7.0", default-features = false }
 blake2 = { version = "0.11.0", default-features = false }
-rpassword = "7.5.4"
-zeroize = "1.9.1"
+rpassword = "7.5.5"
+zeroize = "1.9.2"
 chacha20 = { version = "0.10.2", default-features = false, features = [
   "cipher",
   "rng",
@@ -18,7 +18,7 @@ x25519-dalek = { version = "3.0.0", default-features = false, features = [
 termios = "0.3.3"
 getrandom = "0.4.3"
 argon2 = "0.6.0"
-nix = { version = "0.31.3", features = ["fs"] }
+nix = { version = "0.32.0", features = ["fs"] }
 libc = "0.2.191"
 
 [build-dependencies]
