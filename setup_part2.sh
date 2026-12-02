@@ -11,7 +11,7 @@ if ! [[ -c /dev/ttyACM0 ]]; then
   exit 2
 fi
 bootdev="$(findmnt -n -o SOURCE /boot)"
-luksdev="/dev/$(lsblk -no PKNAME "$(findmnt -no SOURCE /)")" || true
+luksdev="/dev/nvme0n1p3"
 luksUUID="$(cat /etc/crypttab | awk '{print $1}')"
 if ! cryptsetup isLuks "$luksdev"; then
   echo "$luksdev is NOT a luks device change \$luksD on this script to your correct disk before proceeding."
@@ -19,9 +19,9 @@ if ! cryptsetup isLuks "$luksdev"; then
 fi
 bash enroll.sh
 cd client/
-sudo -u "$SUDO_USER" cargo build --release -Z build-std=core --target riscv32i-unknown-none-elf
+sudo -iu "$SUDO_USER" bash -c "cd $PWD && cargo +nightly build --release -Z build-std=core --target riscv32i-unknown-none-elf"
 sudo -u "$SUDO_USER" llvm-objcopy --input-target=elf32-littleriscv --output-target=binary target/riscv32i-unknown-none-elf/release/client clientApp
 cp -r clientApp /boot/client
 cd ../host
-bootdev="$bootdev" luksdev="$luksdev" luksUUID="$luksUUID" sudo -Eu "$SUDO_USER" cargo build --release #make sure its built with correct bin
+sudo -iu "$SUDO_USER" bootdev="$bootdev" luksdev="$luksdev" luksUUID="$luksUUID" cargo build -m "$PWD/Cargo.toml" --release #make sure its built with correct bin
 target/release/enroll

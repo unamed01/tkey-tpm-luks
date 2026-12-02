@@ -14,7 +14,7 @@
 
 #![cfg_attr(not(test), no_std)]
 #![cfg_attr(not(test), no_main)]
-//doesn't turn it off on tests or raw clippy
+//doesn't turn it off on main or raw clippy
 #![cfg_attr(test, allow(unused_imports))]
 #![cfg_attr(test, allow(unused_variables))]
 #![cfg_attr(test, allow(unused_mut))]

@@ -12,3 +12,6 @@
 #### 3
 
 \[x\] duress passcode support for initramfs
+
+#### 4
+fiX fucken luks dev device finder normal linux
