@@ -37,7 +37,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         println!("press enter to exit.");
         let mut str = String::new();
         std::io::stdin().read_line(&mut str)?;
-        return Err(e);
+        std::process::exit(1);
     };
     println!("\nsuccessfully enrolled keyslot with tkey reboot and everything should work!");
     println!("press enter to exit.");
