@@ -86,4 +86,4 @@ elif [[ -f /boot/client ]]; then
 fi
 qvm-run -u root "$disp_name" "$enroll_term" -x /home/user/QubesIncoming/"$builder"/qubes_enroll "${1:-}" "${2:-}" "${3:-}"
 mv /boot/client /boot/client.old || true
-qvm-run -p "$builder" 'cat /home/user/tkey-tpm-luks/client/clientApp ' >/boot/client
+qvm-run -p "$builder" 'cat /home/user/tkey-tpm-luks/client/clientApp ' >/boot/client.kdfd

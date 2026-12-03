@@ -149,7 +149,11 @@ extern "C" fn main() -> ! {
     read_into(&mut host_public_bytes);
     let host_public = PublicKey::from(host_public_bytes);
     let ss = tkey_secret.diffie_hellman(&host_public);
-    let mut cipher = ChaCha20::new_from_slices(ss.as_bytes(), &encryption_nonce)
+    let mut kdfd_ss = [0u8; 32];
+    blake2s(&mut kdfd_ss, &[0u8; 32], ss.as_bytes())
+        .map_err(|_| write_u8(ClientError::Blake2 as u8))
+        .unwrap();
+    let mut cipher = ChaCha20::new_from_slices(&kdfd_ss, &encryption_nonce)
         .map_err(|_| write_u8(ClientError::ChaChaInit as u8))
         .unwrap();
     let mut challange = [0u8; 108];

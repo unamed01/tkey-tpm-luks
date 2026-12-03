@@ -16,7 +16,8 @@
 //into one into some in client and some in host to make sure client doesnt need to pull #[derive(Debug)]
 //which increase binary size by a lot.
 use argon2::{Algorithm, Argon2, Params, PasswordHash};
-use blake2::{Blake2s256, Digest as BlakeDigest};
+use blake2::digest::{KeyInit, Mac};
+use blake2::{Blake2s256, Blake2sMac256, Digest as BlakeDigest};
 use nix::fcntl::{FcntlArg, OFlag, fcntl};
 use std::error::Error;
 use std::os::fd::{AsRawFd, OwnedFd};
@@ -480,7 +481,10 @@ pub fn get_chacha20_cipher(
     tkey.read_exact(&mut tkey_pub_bytes)?;
     let tkey_pub = PublicKey::from(tkey_pub_bytes);
     let ss = host_secret.diffie_hellman(&tkey_pub);
-    let cipher = ChaCha20::new_from_slices(ss.as_bytes(), &encryption_nonce)?;
+    let mut blake2 = Blake2sMac256::new_from_slice(&[0u8; 32])?;
+    blake2.update(ss.as_bytes());
+    let kdfd_ss = blake2.finalize();
+    let cipher = ChaCha20::new_from_slices(kdfd_ss.as_bytes(), &encryption_nonce)?;
     let mut challange = [0u8; 108];
     challange[0..32].copy_from_slice(&nonce);
     challange[32..64].copy_from_slice(host_pub.as_bytes());
