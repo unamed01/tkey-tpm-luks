@@ -362,12 +362,13 @@ pub fn get_argon2() -> Argon2<'static> {
 /// authenticates with TPM and Tkey
 pub fn auth_with_tkey_and_tpm(
     bin: Vec<u8>,
+    kdf: bool,
 ) -> Result<(Tkey, bool, ChaCha20Cipher), Box<dyn Error>> {
     let mut tkey = Tkey::new()?;
     load_app(&mut tkey, bin.as_slice())?;
     let mut nonce = [0u8; 32];
     tkey.read_exact(&mut nonce)?;
-    let (cipher, challange) = get_chacha20_cipher(&mut tkey, nonce)?;
+    let (cipher, challange) = get_chacha20_cipher(&mut tkey, nonce, kdf)?;
     let mut trustworthy = match verify(challange) {
         Ok(sig) => {
             tkey.write_all(&[HostMessage::TpmSigned as u8])?;
@@ -468,6 +469,8 @@ pub fn load_app(tkey: &mut Tkey, bin: &[u8]) -> Result<(), Box<dyn Error>> {
 pub fn get_chacha20_cipher(
     tkey: &mut Tkey,
     nonce: [u8; 32],
+    //legacy logic didn't kdf x25519 shared secret, fallback to to non kdf'd explicitly to prevent lockout.
+    kdf: bool,
 ) -> Result<(ChaCha20Cipher, [u8; 108]), Box<dyn Error>> {
     let mut encryption_nonce = [0u8; 12];
     tkey.read_exact(&mut encryption_nonce)?;
@@ -484,7 +487,11 @@ pub fn get_chacha20_cipher(
     let mut blake2 = Blake2sMac256::new_from_slice(&[0u8; 32])?;
     blake2.update(ss.as_bytes());
     let kdfd_ss = blake2.finalize();
-    let cipher = ChaCha20::new_from_slices(kdfd_ss.as_bytes(), &encryption_nonce)?;
+    let cipher = if kdf {
+        ChaCha20::new_from_slices(kdfd_ss.as_bytes(), &encryption_nonce)?
+    } else {
+        ChaCha20::new_from_slices(ss.as_bytes(), &encryption_nonce)?
+    };
     let mut challange = [0u8; 108];
     challange[0..32].copy_from_slice(&nonce);
     challange[32..64].copy_from_slice(host_pub.as_bytes());
@@ -494,7 +501,7 @@ pub fn get_chacha20_cipher(
 }
 /// gets  duress hash
 /// # Errors
-/// should only error if theres no duress hash.(shouldn't compile if isn't empty with invalid hash)
+/// should only error if theres no duress hash.(shouldn't compile if isn't empty or invalid hash)
 /// # Panics
 /// shouldn't panic as it was checked in build.rs
 pub fn get_duress_hash() -> Result<PasswordHash, Box<dyn Error>> {
