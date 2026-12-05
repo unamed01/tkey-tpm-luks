@@ -25,6 +25,7 @@ use host::{
 };
 use std::fs;
 use std::io::Write;
+use std::path::Path;
 use std::process::ExitCode;
 use std::{
     error::Error,
@@ -44,9 +45,16 @@ fn main() -> Result<ExitCode, Box<dyn Error>> {
         Err("failed to mount, auto detection of boot device was wrong.")?;
     }
 
-    let bin = fs::read("/mnt/boot/client")?;
+    //didn't have versioning before this lets us fallback to old logic when needed.
+    let bin_path = Path::new("/mnt/boot/client.kdfd");
+    let legacy_bin_path = Path::new("/mnt/boot/client");
+    let (bin, kdf) = match (bin_path.exists(), legacy_bin_path.exists()) {
+        (true, _) => (fs::read(bin_path)?, false),
+        (false, true) => (fs::read(legacy_bin_path)?, true),
+        (false, false) => panic!("no tkey binary was found this is an error."),
+    };
 
-    let (mut tkey, trustworthy, mut cipher) = auth_with_tkey_and_tpm(bin)?;
+    let (mut tkey, trustworthy, mut cipher) = auth_with_tkey_and_tpm(bin, kdf)?;
 
     //mirrors 3 tries client allows.
     for tries in 1..=3 {

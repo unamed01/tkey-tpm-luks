@@ -32,7 +32,7 @@ fn main() -> Result<ExitCode, Box<dyn std::error::Error>> {
     if bin.len() < 1000 {
         panic!("ERR: bad tkey binary,did you recompile before trying to enroll?")
     }
-    let (mut tkey, trustworthy, mut cipher) = auth_with_tkey_and_tpm(bin.to_vec())?;
+    let (mut tkey, trustworthy, mut cipher) = auth_with_tkey_and_tpm(bin.to_vec(), true)?;
     if !trustworthy {
         println!("failed to auth with tpm, this is likely an error.")
     }

@@ -88,7 +88,7 @@ fn run() -> Result<(), Box<dyn Error>> {
     load_app(&mut tkey, bin)?;
     let mut nonce = [0u8; 32];
     tkey.read_exact(&mut nonce)?;
-    let (mut cipher, challange) = host::get_chacha20_cipher(&mut tkey, nonce)?;
+    let (mut cipher, challange) = host::get_chacha20_cipher(&mut tkey, nonce, true)?;
     stdin.write_all(&challange)?;
     stdin.flush()?;
     let mut b = [0u8];
@@ -211,7 +211,7 @@ fn get_current_keyfile(
     load_app(&mut tkey, &client_bytes)?;
     let mut nonce = [0u8; 32];
     tkey.read_exact(&mut nonce)?;
-    let (mut cipher, _challange) = host::get_chacha20_cipher(&mut tkey, nonce)?;
+    let (mut cipher, _challange) = host::get_chacha20_cipher(&mut tkey, nonce, true)?;
     tkey.write_all(&[HostErr::TpmRefusedToSign as u8])?;
     let mut b = [0u8; 2];
     tkey.read_exact(&mut b)?;
