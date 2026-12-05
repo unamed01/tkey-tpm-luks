@@ -121,8 +121,8 @@ sudo bash setup_part2.sh
 
 Firstly make a fully new builder Qube clone this repo and audit the code inside it. And install deps
 ```bash
-sudo apt install llvm rustup libtss2-dev gcc libudev-dev
-sudo apt install qubes-usb-proxy #only needed if using minimal
+sudo apt install git llvm rustup libtss2-dev gcc libudev-dev
+sudo apt install qubes-usb-proxy qubes-core-agent-networking #only needed if using minimal
 rustup default stable #client is nightly which will auto download
 git clone https://github.com/unamed01/tkey-tpm-luks.git
 ```
