@@ -156,7 +156,7 @@ extern "C" fn main() -> ! {
     let mut cipher = ChaCha20::new_from_slices(&kdfd_ss, &encryption_nonce)
         .map_err(|_| write_u8(ClientError::ChaChaInit as u8))
         .unwrap();
-    kdfd_ss.zeroize()
+    kdfd_ss.zeroize();
     let mut challange = [0u8; 108];
     challange[0..32].copy_from_slice(&nonce);
     challange[32..64].copy_from_slice(&host_public_bytes);
