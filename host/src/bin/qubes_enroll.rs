@@ -79,13 +79,14 @@ fn run() -> Result<(), Box<dyn Error>> {
         .spawn()?;
     let mut stdin = qrexec.stdin.take().expect("failed to take qrexec stdin");
     let mut stdout = qrexec.stdout.take().expect("failed to take qrexec stdout");
-    if currently_enrolled {
+    let kdf = if currently_enrolled {
         stdin.write_all(&[0])?;
         stdin.flush()?;
-        get_current_keyfile(&mut stdin, &mut stdout)?;
+        get_current_keyfile(&mut stdin, &mut stdout)?
     } else {
         stdin.write_all(&[99])?;
         stdin.flush()?;
+        true
     };
     let mut tkey = Tkey::new()?;
     load_app(&mut tkey, bin)?;
@@ -206,17 +207,22 @@ fn pass_enroll(
 fn get_current_keyfile(
     stdin: &mut ChildStdin,
     stdout: &mut ChildStdout,
-) -> Result<bool, Box<dyn Error>> {
+) -> Result<(), Box<dyn Error>> {
     let client_path = Path::new("/home/user/QubesIncoming/dom0/client.kdfd");
     let legacy_client_path = Path::new("/home/user/QubesIncoming/dom0/client");
-    let mut client_file = fs::File::open()?;
+    let (client_bin_bytes, kdf) = if client_path.exists() {
+        //true because we shouldn't fallback to old logic (non kdfd) to still allow unlock
+        (fs::read(client_path)?, true)
+    } else if legacy_client_path.exists() {
+        (fs::read(legacy_client_path)?, false)
+    } else {
+        Err("no client bin found.")?
+    };
     let mut tkey = Tkey::new()?;
-    let mut client_bytes = vec![];
-    client_file.read_to_end(&mut client_bytes)?;
-    load_app(&mut tkey, &client_bytes)?;
+    load_app(&mut tkey, &client_bin_bytes)?;
     let mut nonce = [0u8; 32];
     tkey.read_exact(&mut nonce)?;
-    let (mut cipher, _challange) = host::get_chacha20_cipher(&mut tkey, nonce, true)?;
+    let (mut cipher, _challange) = host::get_chacha20_cipher(&mut tkey, nonce, kdf)?;
     tkey.write_all(&[HostErr::TpmRefusedToSign as u8])?;
     let mut b = [0u8; 2];
     tkey.read_exact(&mut b)?;
