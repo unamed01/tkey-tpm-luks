@@ -49,8 +49,8 @@ fn main() -> Result<ExitCode, Box<dyn Error>> {
     let bin_path = Path::new("/mnt/boot/client.kdfd");
     let legacy_bin_path = Path::new("/mnt/boot/client");
     let (bin, kdf) = match (bin_path.exists(), legacy_bin_path.exists()) {
-        (true, _) => (fs::read(bin_path)?, false),
-        (false, true) => (fs::read(legacy_bin_path)?, true),
+        (true, _) => (fs::read(bin_path)?, true),
+        (false, true) => (fs::read(legacy_bin_path)?, false),
         (false, false) => panic!("no tkey binary was found this is an error."),
     };
 

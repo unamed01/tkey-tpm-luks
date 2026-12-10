@@ -52,6 +52,9 @@ fn run() -> Result<(), Box<dyn Error>> {
     let currently_enrolled = argv.iter().any(|s| s == "--enrolled");
     let slot_to_kill: Option<u8> = if will_kill_slot {
         let arg_num = kill_slot.unwrap();
+        if argv.len() < arg_num + 1 {
+            Err("must provide a slot to kill as a number. (check cryptsetup luksDump LUKS_DISK)")?
+        }
         let num = match argv[arg_num + 1].parse() {
             Ok(s) => s,
             Err(_) => Err("ERR:didn't get a integer from argv")?,
@@ -203,8 +206,10 @@ fn pass_enroll(
 fn get_current_keyfile(
     stdin: &mut ChildStdin,
     stdout: &mut ChildStdout,
-) -> Result<(), Box<dyn Error>> {
-    let mut client_file = fs::File::open("/home/user/QubesIncoming/dom0/client")?;
+) -> Result<bool, Box<dyn Error>> {
+    let client_path = Path::new("/home/user/QubesIncoming/dom0/client.kdfd");
+    let legacy_client_path = Path::new("/home/user/QubesIncoming/dom0/client");
+    let mut client_file = fs::File::open()?;
     let mut tkey = Tkey::new()?;
     let mut client_bytes = vec![];
     client_file.read_to_end(&mut client_bytes)?;

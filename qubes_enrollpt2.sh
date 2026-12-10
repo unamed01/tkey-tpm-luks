@@ -78,11 +78,11 @@ if ! qvm-run "$disp_name" command -v "$enroll_term"; then
   exit 2
 fi
 qvm-usb attach "$disp_name" "$usb"
-if ! [[ -f /boot/client ]] && [[ "${3:-}" == "--enrolled" ]]; then
+if ! [[ -f /boot/client || -f /boot/client ]] && [[ "${3:-}" == "--enrolled" ]]; then
   echo couldn\'t find current client binary, are you sure were enrolled?
   exit 3
-elif [[ -f /boot/client ]]; then
-  qvm-copy-to-vm "$disp_name" /boot/client
+elif [[ -f /boot/client.kdfd || -f /boot/client ]]; then
+  test -f /boot/client.kdfd && qvm-copy-to-vm "$disp_name" /boot/client.kdfd || qvm-copy-to-vm "$disp_name" /boot/client
 fi
 qvm-run -u root "$disp_name" "$enroll_term" -x /home/user/QubesIncoming/"$builder"/qubes_enroll "${1:-}" "${2:-}" "${3:-}"
 mv /boot/client /boot/client.old || true

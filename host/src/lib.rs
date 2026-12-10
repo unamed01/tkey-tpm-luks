@@ -355,7 +355,7 @@ pub fn get_password_twice_and_check(prompt: &str) -> Result<Zeroizing<String>, B
 ///from Tkey trough a vulnerability which is extremely unlikely so parameters are kept fast for
 ///better UX.
 pub fn get_argon2() -> Argon2<'static> {
-    let params = Params::new(13107, 1, 4, None).expect("hardcoded argon2 params are wrong.");
+    let params = Params::new(500000, 4, 6, None).expect("hardcoded argon2 params are wrong.");
     Argon2::new(Algorithm::Argon2id, argon2::Version::V0x13, params)
 }
 
@@ -484,6 +484,7 @@ pub fn get_chacha20_cipher(
     tkey.read_exact(&mut tkey_pub_bytes)?;
     let tkey_pub = PublicKey::from(tkey_pub_bytes);
     let ss = host_secret.diffie_hellman(&tkey_pub);
+    // emulate's Tkey's firmware keyed blake2s
     let mut blake2 = Blake2sMac256::new_from_slice(&[0u8; 32])?;
     blake2.update(ss.as_bytes());
     let kdfd_ss = blake2.finalize();

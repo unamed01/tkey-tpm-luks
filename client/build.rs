@@ -7,7 +7,7 @@ fn main() {
         return;
     }
     //sanity check to make sure that tpm key is good before putting it on
-    let mut f = fs::File::open("../tpm_pubkey_raw.bin").unwrap();
+    let mut f = fs::File::open("../tpm_pubkey_raw.bin").expect("must run enroll scripts first.");
     let mut bytes = vec![];
     if f.read_to_end(&mut bytes).unwrap() != 91 {
         eprintln!("pubkey is wrong size");
