@@ -79,14 +79,13 @@ fn run() -> Result<(), Box<dyn Error>> {
         .spawn()?;
     let mut stdin = qrexec.stdin.take().expect("failed to take qrexec stdin");
     let mut stdout = qrexec.stdout.take().expect("failed to take qrexec stdout");
-    let kdf = if currently_enrolled {
+    if currently_enrolled {
         stdin.write_all(&[0])?;
         stdin.flush()?;
-        get_current_keyfile(&mut stdin, &mut stdout)?
+        get_current_keyfile(&mut stdin, &mut stdout)?;
     } else {
         stdin.write_all(&[99])?;
         stdin.flush()?;
-        true
     };
     let mut tkey = Tkey::new()?;
     load_app(&mut tkey, bin)?;
