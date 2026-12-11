@@ -1,6 +1,11 @@
 name: CI
 
 on: [push, pull_request]
+env: 
+  bootdev: "placeholder"
+  luksdev: "placeholder"
+  luksUUID: "placeholder"
+
 
 jobs:
   test:
@@ -8,7 +13,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+      - run: sudo apt-get update &&sudo apt-get install -y libtss2-dev pkg-config
       - run: head -c 91 /dev/urandom > tpm_pubkey_raw.bin
+      - run: head -c 32 /dev/urandom > SALT
+      - run: head -c 32 /dev/urandom > client/clientApp
+      - run: touch duress.argon2
       - run: cd client && cargo test
       - run: cd client && cargo clippy --release -Z build-std=core --target riscv32i-unknown-none-elf -- -D warnings
       - run: cd host && cargo clippy --release
